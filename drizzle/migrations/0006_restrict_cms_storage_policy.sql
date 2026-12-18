@@ -1,0 +1,1 @@
+ALTER POLICY "Visitors cannot browse private CMS uploads" ON storage.objects USING (false);

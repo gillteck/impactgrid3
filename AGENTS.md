@@ -1,0 +1,24 @@
+## Application architecture
+- Use flat TanStack content routes with a shared root header/footer; nested insights routes use an Outlet so article navigation remains independent.
+- Keep public content reads and enquiry writes in validated server functions using the publishable client and RLS; never expose private enquiries or allow visitor content editing.
+- The user-managed Supabase project is configured in `src/lib/supabase-config.ts`; public values may ship to the browser, while `NEW_SUPABASE_SECRET_KEY` is read only by the lazy server admin client.
+- Keep brand asset references and configurable contact destinations in a shared module; media uses CDN asset pointers rather than committed image binaries.
+- Render quick WhatsApp contact in the public shell only, using shared contact defaults and digit-normalized CMS overrides so contact links stay consistent across pages.
+- Published articles and portfolio projects are managed through the external database; public queries explicitly filter published rows and policies enforce the same boundary.
+- Services live in the external `services` table (JSON lists for offerings, client benefits, approach, FAQs); /services is a layout with index and $slug children so new services need no code changes. The public catalogue contains exactly the six official pillars, while retired records stay hidden for reference and their former public addresses redirect to the appropriate pillar.
+- Service detail breakdowns use a shared label and prefix configuration to group live offerings without copying their content; unmatched offerings remain visible and unknown pillars retain the flat layout so CMS edits never disappear.
+- Fixed breakdown summaries and CDN photo pointers live in service-breakdown-details; retain the live offering lists and reserve lazy image space so editorial enrichment does not replace CMS content or shift page layout.
+- Homepage slides live in the external `home_slides` table and are read through a published-only server function so their copy and imagery remain content managed.
+- Contact accepts an optional `service` search param that preselects the matching published service title. New professional enquiries are privately stored in `professional_inquiries`; legacy event enquiries remain preserved in the deprecated `contact_inquiries` table.
+- Team members live in the external `team_members` table (name, specialty, optional role, bio, photo, display order, published); About us renders them through a server function and hides the section when the list is empty so the team remains content managed.
+- Shared administrator access uses a hashed access code, encrypted HTTP-only session cookie and revocable external session rows; every CMS handler validates that session before privileged work.
+- Visual page documents keep native-site overrides and structured new blocks together, with separate private drafts and public snapshots, so publishing never depends on browser-only state.
+- Native page effects announce hydration before the editor bridge annotates or changes their DOM; otherwise delayed Suspense hydration can conflict with saved text.
+- The iframe editor uses a hydration-ready handshake and numeric search flags so new draft pages are editable without router query normalization disabling the bridge.
+- CMS uploads stay in a private bucket and use a server media handler that verifies an administrator or a reference in published content before returning a file.
+- Scheduled page snapshots are exposed through date-gated public policies and merged by publication time so future drafts never become visible early.
+- Reusable component updates propagate into linked drafts only so shared edits cannot silently publish other pages.
+- Public motion uses a shared native animation configuration and hydration-gated observer hook; keep it disabled in the visual editor and reduced-motion modes so animation never mutates CMS content or delays navigation.
+- Floating decorations render in an inert body portal after page readiness, with deterministic recipes, content-clearance checks and bounded native springs; this preserves editable DOM, layout and pointer access without adding animation dependencies.
+- Team profile interactions use a delegated native spring hook and local CSS variables with touch, keyboard, editor and reduced-motion guards; retain the existing profile DOM and always-visible biographies so presentation never changes stored content.
+- The social composer publishes an Insight before attempting each selected network, stores private per-network results, and offers manual sharing when a company account is not connected; social credentials remain server-only.

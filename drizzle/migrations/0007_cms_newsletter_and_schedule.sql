@@ -1,0 +1,12 @@
+CREATE TABLE public.newsletter_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE, created_at timestamptz NOT NULL DEFAULT now());
+GRANT INSERT ON public.newsletter_requests TO anon, authenticated;
+GRANT ALL ON public.newsletter_requests TO service_role;
+ALTER TABLE public.newsletter_requests ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Visitors submit newsletter requests" ON public.newsletter_requests FOR INSERT TO anon, authenticated WITH CHECK (char_length(email) <= 255 AND email ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$');
+ALTER TABLE public.cms_public_pages ADD COLUMN visible_at timestamptz NOT NULL DEFAULT now();
+ALTER POLICY "Visitors read published page documents" ON public.cms_public_pages USING (visible_at <= now());
+CREATE TABLE public.cms_scheduled_pages (path text PRIMARY KEY, title text NOT NULL, description text NOT NULL DEFAULT '', native boolean NOT NULL DEFAULT false, document jsonb NOT NULL, visible_at timestamptz NOT NULL);
+GRANT SELECT ON public.cms_scheduled_pages TO anon, authenticated;
+GRANT ALL ON public.cms_scheduled_pages TO service_role;
+ALTER TABLE public.cms_scheduled_pages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Visitors read arrived scheduled versions" ON public.cms_scheduled_pages FOR SELECT TO anon, authenticated USING (visible_at <= now());
